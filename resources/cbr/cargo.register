@@ -30,3 +30,4 @@ viu: viu: terminal image viewer
 watchexec-cli: watchexec: standalone tool that watches a path and runs a command whenever it detects modifications
 xcp: xcp: an extended cp
 xsv: xsv: a fast and flexible CSV reader and writer
+xan: xan: the CSV magician

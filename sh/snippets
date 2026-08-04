@@ -44,8 +44,6 @@ ACTIONS:
 
   cd
     change the shell root directory to the root folder of this project
-    # you need to define an alias or use:
-    . snippets cd
 
   ide
     opens the root folder of the snippets using the $IDE (default: pulsar)
