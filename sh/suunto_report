@@ -528,7 +528,8 @@ report () {
     select
       cast(round(MaxDepth) as integer) 'depth',
       sum(case when Year = 2024 then 1 else 0 end) '#2024',
-      sum(case when Year = 2025 then 1 else 0 end) '#2025'
+      sum(case when Year = 2025 then 1 else 0 end) '#2025',
+      sum(case when Year = 2026 then 1 else 0 end) '#2026'
     from FreeDive
     where Duration >= 120
     group by cast(round(MaxDepth) as integer)
@@ -544,7 +545,8 @@ report () {
     select
       cast(round(MaxDepth) as integer) 'depth',
       sum(case when Year = 2024 then 1 else 0 end) '#2024',
-      sum(case when Year = 2025 then 1 else 0 end) '#2025'
+      sum(case when Year = 2025 then 1 else 0 end) '#2025',
+      sum(case when Year = 2026 then 1 else 0 end) '#2026'
     from FreeDive
     where round(MaxDepth) >= 25
     group by cast(round(MaxDepth) as integer)
@@ -554,6 +556,7 @@ report () {
     best 2023
     best 2024
     best 2025
+    best 2026
     best
 }
 

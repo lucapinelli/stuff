@@ -7,7 +7,7 @@ else
 fi
 
 if [ -z $IDE ]; then
-  IDE=pulsar
+  IDE=codium
 fi
 
 if [ -z $TUI_EDITOR ]; then

@@ -1,63 +1,38 @@
-# ~/.bashrc: executed by bash(1) for non-login shells.
-# see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
-# for examples
+# Extend user .bashrc using:
+# . ~/.bashrc_dev_addendum.sh
 
-# ...
-# meld conf/bashrc ~/.bashrc
-
-#################
-# luca was here #
-#################
+# check diff with:
+# meld conf/bashrc_dev_addendum.sh ~/.bashrc_dev_addendum.sh
 
 HISTCONTROL=ignoreboth:erasedups # cspell:disable-line
-
-### Completion and Colorize
-
-if [ "$(whoami)" != "root" ]; then
-  PS1='${debian_chiroot:+($debian_chroot)}' # cspell:disable-line
-  PS1=$PS1'\[\033[00;36m\]$(date +"%H:%M:%S") '
-  PS1=$PS1'\[\033[00;32m\]\u@\h '
-  PS1=$PS1'\[\033[01;34m\]\w'
-  PS1=$PS1'\[\033[00;34m\]$(__git_ps1)'
-  PS1=$PS1'\[\033[00m\] \$ '
-else
-  PS1='${debian_chiroot:+($debian_chroot)}' # cspell:disable-line
-  PS1=$PS1'\[\033[00;36m\]$(date +"%H:%M:%S") '
-  PS1=$PS1'\[\033[00;33m\]\u@\h '
-  PS1=$PS1'\[\033[01;34m\]\w'
-  PS1=$PS1'\[\033[00;34m\]$(__git_ps1)'
-  PS1=$PS1'\[\033[00m\] \$ '
-fi
-
-# If this is an xterm set the window title to user@host:dir
-case "$TERM" in
-xterm*|rxvt*) # cspell:disable-line
-    PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
-    ;;
-*)
-    ;;
-esac
 
 function okko {
   ok=$?
   if [ -z "$1" ]; then # if no arguments
     # verify if the previous executed command has succeed
-  if  [ "$ok" = "0" ]; then
-    art ok green
-    sound powerup_success
-  else
-    art ko red
-    sound error_6
-  fi
+    if [ "$ok" = "0" ]; then
+      art ok green
+      sound powerup_success
+    else
+      art ko red
+      sound error_6
+    fi
   else
     local_script=""
     if [ -d "localhost" ]; then
-      local_script="$(fd "$1" localhost | head -n 1)"
+      local_script="$(fd --type x "$1" localhost | head -n 1)"
     fi
     if [ -f "$local_script" ]; then # if we found a matching file in the ./localhost folder
-      echo "🐙 executing local script: $local_script ${@:2}"
-      "$local_script" ${@:2}
-      okko
+      echo "🐙 do you want to execute:"
+      echo
+      echo "   \$> ${local_script} ${@:2}"
+      echo
+      read -p "(y/n, default y) ? " yn
+      if [ "$yn" = "" ] || [ "$yn" = "y" ]; then
+        echo "JABA JABA"
+        # time "$local_script" ${@:2}
+        okko
+      fi
     else
       $@ # run the arguments (as a command with parameters)
       okko
@@ -117,11 +92,6 @@ function clip_title {
   ps1='PS1="${PS1}\[\e]2;'"$*"'\a\]"'
   echo "$ps1" | xclip -selection c -i
   echo "$ps1 copied to the clipboard"
-}
-
-# get the package that contains the command
-function which_package {
-  dpkg -S $(which $1)
 }
 
 function doc {
@@ -201,12 +171,6 @@ function wait_for {
   echo " completed successfully"
 }
 
-function show_alias {
-  echo -en "\033[00;34m⚙ " # set color blue and prefix '⚙' without new line
-  alias $1 | sd '^[^=]*=' '' | sd '^[^;]*; *' ''  | sd '.$' ''
-  echo -e '\033[00m' # reset the color
-}
-
 function clip_date {
   now="$(node -e 'console.log(new Date())')"
   echo -n "$now" | xclip -selection c
@@ -217,31 +181,6 @@ function clip_uuid {
   next="$(uuid)"
   echo -n "$next" | xclip -selection c
   echo "$next"
-}
-
-function is_command {
-  found=$(compgen -c | rg "^$1$" | wc -l)
-  if (( found > 0 )); then echo true; else echo false; fi
-}
-
-function is_alias {
-  found=$(compgen -a | rg "^$1$" | wc -l)
-  if (( found > 0 )); then echo true; else echo false; fi
-}
-
-function is_function {
-  found=$(compgen -A function | rg "^$1$" | wc -l)
-  if (( found > 0 )); then echo true; else echo false; fi
-}
-
-function is_builtin {
-  found=$(compgen -b | rg "^$1$" | wc -l)
-  if (( found > 0 )); then echo true; else echo false; fi
-}
-
-function is_keyword {
-  found=$(compgen -k | rg "^$1$" | wc -l)
-  if (( found > 0 )); then echo true; else echo false; fi
 }
 
 function sqcli {
@@ -261,33 +200,15 @@ function sqclip {
 
 ### Alias
 
-alias ..='cd ..'
-alias ...='..; ..'
-alias ....='..; ..; ..'
-alias l='ls --group-directories-first'
-alias la='ls -a --group-directories-first'
-alias ll='show_alias ll; ls -ohN --group-directories-first'
-alias lla='show_alias lla; ls -ohNa --group-directories-first'
-# // cspell:disable-next
-alias commands='show_alias commands; compgen -abckA function | sort -u'
-alias bp='bat -pp'
 alias brush='brush --enable-highlighting'
-alias trash='gio trash'
 alias trim='sed '"'"'s/^ *//;s/ *$//'"'"
 alias to_lower_case="tr '[:upper:]' '[:lower:]'"
 alias to_upper_case="tr '[:lower:]' '[:upper:]'"
 alias npm_audit_high='show_alias npm_audit_high; npm audit | grep -B 1 -A 10 High'
-alias docker_ps='show_alias docker_ps; docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Status}}"'
-alias apt_history="show_alias apt_history; zcat /var/log/apt/history.log.*.gz | cat - /var/log/apt/history.log | sd ' \([^)]+\)' '' | sd ':amd64' '' | sd ',' '' | rg -i 'install|upgrade|remove|purge'"
-alias dpkg_history="show_alias dpkg_history; zcat /var/log/dpkg.log.*.gz | cat - /var/log/dpkg.log | rg 'install |upgrade |remove ' "
 alias serve='show_alias serve; miniserve --dirs-first --enable-zip --upload-files --overwrite-files --color-scheme-dark monokai --title $(basename $(pwd))'
 alias git_untracked='show_alias git_untracked; git status --short --untracked-files | cut --delimiter=" " --fields=2'
 alias git_tree='show_alias git_tree; git-tree -- --format="%C(auto)%h %d %<(50,trunc)%s"'
 alias watch_modify="inotifywait -qq --event modify --recursive --exclude 'node_modules'" # e.g. while watch_modify .; do dum test; done
-alias clip='xclip -selection c -i' # copy the content of the file or of the piped input in the clipboard
-alias clip_cat='xclip -selection c -o' # cat the clipboard
-alias clip_save='xclip -selection c -o >' # copy the content of the clipboard in a file
-alias clip_jq='j="$(xclip -selection c -o)" && echo "$j" | bat -l json --style=grid,numbers --paging never && echo "$j" | jq'
 alias clip_extract_uuid='
 xclip -selection c -o \
  | sd '"'"'.*([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}).*'"'"' '"'"'$1'"'"' \
@@ -311,10 +232,8 @@ alias yt-mp3='show_alias yt-mp3; yt-dlp --extract-audio --audio-format mp3'
 alias render_html='lynx --stdin -dump -width 160'
 alias weather='show_alias weather; curl wttr.in'
 alias clima='clima --skin ${STUFF_PATH}/conf/clima/skin_luca.hjson -p' # markdown viewer
-alias mp='mousepad'
-alias ide='show_alias ide; codium . && title && sleep 1 && wmctrl -r "${PWD##*/} - vscodium" -e 0,570,32,1990,1408'
+alias ide='show_alias ide; codium . && title'
 alias search='show_alias search; banner search && rg --sort=path'
-alias hg='show_alias hg; history | rg'
 
 alias db='psql -U postgres -h localhost -p 5432 mydb' # cspell:disable-line
 alias dbclip='sql="$(xclip -selection c -o)" && \
@@ -352,7 +271,7 @@ google-chrome \
   --ignore-certificate-errors \
   --unsafely-treat-insecure-origin-as-secure=https://localhost
 '
-alias grok='show_alias grok; prompt && opencode -m xai/grok-4.3'
+alias grok='show_alias grok; prompt && opencode -m xai/grok-4.6'
 alias qwen='show_alias qwen; prompt && opencode -m ollama/qwen2.5-coder'
 
 alias prompt='show_alias prompt; pulsar ~/prompt'
@@ -385,15 +304,11 @@ export GIT_EDITOR=hx
 ### PATH
 export PATH="$PATH:$HOME/bin:$STUFF_PATH/sh:$STUFF_PATH/zx:$STUFF_PATH/nodejs"
 
-  ######################################################################
-  # WARNING!                                                           #
-  ######################################################################
-  # Do not use ~ in the PATH variable.                                 #
-  # Paths that uses ~ are not recognized by not script programs        #
-  # so the executables in these paths are not discovered by them       #
-  # (e.g. using `whereis` or `find ... -exec ...` or `fd ... -x ...` ) #
-  ######################################################################
-
-################
-# luca is gone #
-################
+######################################################################
+# WARNING!                                                           #
+######################################################################
+# Do not use ~ in the PATH variable.                                 #
+# Paths that uses ~ are not recognized by not script programs        #
+# so the executables in these paths are not discovered by them       #
+# (e.g. using `whereis` or `find ... -exec ...` or `fd ... -x ...` ) #
+######################################################################

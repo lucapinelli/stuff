@@ -31,3 +31,4 @@ watchexec-cli: watchexec: standalone tool that watches a path and runs a command
 xcp: xcp: an extended cp
 xsv: xsv: a fast and flexible CSV reader and writer
 xan: xan: the CSV magician
+dnsglobe: dnsglobe: a global DNS propagation checker for your terminal
